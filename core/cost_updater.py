@@ -138,19 +138,17 @@ def process_costupdater(
         eq_ind = df["v2_equation"]
         eq_result = np.zeros(len(df))
 
-        # Equation 1 Hesaplaması
+        # Excel'deki iç içe EĞER eşikleri; 20 üzeri için son EĞER'in boş dalı 0'dır.
         mask1 = eq_ind == 1
-        eq_result = np.where(mask1 & (biggest <= 0.75), 0.18, eq_result)
-        eq_result = np.where(mask1 & (biggest > 0.75) & (biggest <= 1.5), 0.22, eq_result)
-        eq_result = np.where(mask1 & (biggest > 1.5) & (biggest <= 3.0), 0.27, eq_result)
-        eq_result = np.where(mask1 & (biggest > 3.0), 0.37, eq_result)
+        thresholds = (0.75, 1.5, 3, 5, 7, 10, 15, 20)
+        equation_1_values = (0.20, 0.24, 0.34, 0.38, 0.40, 0.42, 0.44, 0.55)
+        equation_2_values = (0.40, 0.50, 0.60, 0.76, 0.98, 1.20, 1.50, 1.90)
+        for limit, amount in zip(thresholds, equation_1_values):
+            eq_result = np.where(mask1 & (biggest <= limit) & (eq_result == 0), amount, eq_result)
 
-        # Equation 2 Hesaplaması
         mask2 = eq_ind == 2
-        eq_result = np.where(mask2 & (biggest <= 0.75), 0.34, eq_result)
-        eq_result = np.where(mask2 & (biggest > 0.75) & (biggest <= 1.5), 0.41, eq_result)
-        eq_result = np.where(mask2 & (biggest > 1.5) & (biggest <= 3.0), 0.49, eq_result)
-        eq_result = np.where(mask2 & (biggest > 3.0), 0.68, eq_result)
+        for limit, amount in zip(thresholds, equation_2_values):
+            eq_result = np.where(mask2 & (biggest <= limit) & (eq_result == 0), amount, eq_result)
 
         # V2 Nihai Atamalar
         calculated_cost = (
